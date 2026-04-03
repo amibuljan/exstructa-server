@@ -15,9 +15,9 @@ if (fs.existsSync(logoPath)) {
   logoData = fs.readFileSync(logoPath);
 }
 
-const { makePortfelj } = require('./generators/portfelj');
-const { makePopisUsluga } = require('./generators/popis');
-const { makeCV } = require('./generators/cv');
+const { makePortfelj } = require('./portfelj');
+const { makePopisUsluga } = require('./popis');
+const { makeCV } = require('./cv');
 
 app.get('/', (req, res) => res.json({ status: 'ok', version: '1.0.0' }));
 
