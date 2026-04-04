@@ -54,8 +54,8 @@ function makeCV(inzenjer, projekti, params={}, logoData) {
 
   projekti.forEach((p,idx)=>{
     const uloge=Array.isArray(p.inzenjeri_uloge)?p.inzenjeri_uloge:[];
-    const ulogaInz=uloge.find(u=>u.ime===inzenjer.ime);
-    const ulogaTxt=ulogaInz?.uloga||pozicija||'–';
+    const ulogeInz=uloge.filter(u=>u.ime===inzenjer.ime).map(u=>u.uloga).filter(Boolean);
+    const ulogaTxt=ulogeInz.length>0?ulogeInz.join(', '):pozicija||'–';
 
     children.push(para(txt(`Ugovor br. ${idx+1}:`,{bold:true,size:19,color:DARK}),{before:idx===0?0:160,after:80}));
 
