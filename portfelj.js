@@ -10,7 +10,7 @@ const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBo
 function makePortfelj(projekti, params={}, logoData) {
   const firma = params.firma || "Exstructa d.o.o.";
   const naslov = params.naslov || "Portfelj projekata";
-  const sf = params.fields ? params.fields.split(',') : ['kategorija','uloga','trajanje','status','investitor','vrijednost','usluga','povrsina','eu','tim','ugovor'];
+  const sf = params.fields ? params.fields.split(',') : ['kategorija','uloga','trajanje','status','investitor','vrijednost','usluga','opis'];
   const datum = new Date().toLocaleDateString('hr-HR', { year:'numeric', month:'long' });
 
   function makeCover() {
@@ -65,17 +65,25 @@ function makePortfelj(projekti, params={}, logoData) {
     const uloge = Array.isArray(p.inzenjeri_uloge) ? p.inzenjeri_uloge : [];
     const ulogeTxt = uloge.map(u=>u.ime+(u.uloga?' ('+u.uloga+')':'')).join(', ');
     const rows = [];
+
     if(sf.includes('kategorija')&&sf.includes('uloga')) rows.push(infoRow2('Kategorija',p.kategorija,'Vrsta usluge',p.uloga_firme||p.tip,W));
     else if(sf.includes('kategorija')) rows.push(infoRow1('Kategorija',p.kategorija,W));
     else if(sf.includes('uloga')) rows.push(infoRow1('Vrsta usluge',p.uloga_firme||p.tip,W));
+
     if(sf.includes('trajanje')&&sf.includes('status')) rows.push(infoRow2('Trajanje',fmtTrajanje(p.od,p.do),'Status',p.status||'–',W));
     else if(sf.includes('trajanje')) rows.push(infoRow1('Trajanje',fmtTrajanje(p.od,p.do),W));
+    else if(sf.includes('status')) rows.push(infoRow1('Status',p.status||'–',W));
+
     if(sf.includes('investitor')) rows.push(infoRow1('Naručitelj',p.investitor,W));
+
     if(sf.includes('vrijednost')&&sf.includes('usluga')) rows.push(infoRow2('Vrijed. projekta',fmtVal(p.vrijednost),'Vrijed. usluge',fmtVal(p.vrijednost_usluge),W));
     else if(sf.includes('vrijednost')) rows.push(infoRow1('Vrijednost projekta',fmtVal(p.vrijednost),W));
     else if(sf.includes('usluga')) rows.push(infoRow1('Vrijednost usluge',fmtVal(p.vrijednost_usluge),W));
+
     if(sf.includes('povrsina')&&sf.includes('eu')) rows.push(infoRow2('Površina objekta',p.povrsina?p.povrsina.toLocaleString('hr-HR')+' m²':'–','EU sufinanciranje',p.eu_sufinanciranje?'DA':'NE',W));
     else if(sf.includes('povrsina')) rows.push(infoRow1('Površina objekta',p.povrsina?p.povrsina.toLocaleString('hr-HR')+' m²':'–',W));
+    else if(sf.includes('eu')) rows.push(infoRow1('EU sufinanciranje',p.eu_sufinanciranje?'DA':'NE',W));
+
     if(sf.includes('tim')&&uloge.length>0) rows.push(infoRow1('Tim stručnjaka',ulogeTxt,W));
     if(sf.includes('ugovor')&&p.broj_ugovora) rows.push(infoRow1('Broj ugovora',p.broj_ugovora,W));
 
@@ -83,14 +91,18 @@ function makePortfelj(projekti, params={}, logoData) {
       para(txt(p.naziv,{bold:true,size:22,color:DARK}),{before:280,after:60}),
       para(txt((p.lokacija||'')+(p.kategorija?'  ·  '+p.kategorija:''),{size:17,color:GRAY,italic:true}),{before:0,after:120,border:{bottom:{style:BorderStyle.SINGLE,size:2,color:BORDER_C,space:3}}}),
     ];
+
     if(rows.length>0){
       const colW=[Math.round(W*0.19),Math.round(W*0.31),Math.round(W*0.19),W-Math.round(W*0.19)*2-Math.round(W*0.31)];
       els.push(new Table({width:{size:W,type:WidthType.DXA},columnWidths:colW,rows}));
     }
-    if(p.napomena){
+
+    // Opis projekta - prikazuje se samo ako je 'opis' odabran
+    if(sf.includes('opis') && p.napomena){
       els.push(para(txt('Opis projekta',{bold:true,size:18,color:GRAY}),{before:140,after:60}));
       els.push(para(txt(p.napomena,{size:18,color:DARK}),{before:0,after:160}));
     }
+
     return els;
   }
 
